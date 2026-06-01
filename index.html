@@ -1,0 +1,1065 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>규산염 광물 결합구조</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  font-family: 'Malgun Gothic', sans-serif;
+  background: #0b0f1e;
+  color: #fff;
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── 헤더 ── */
+.header {
+  background: #0e1528;
+  border-bottom: 2px solid #1e3a6e;
+  padding: 10px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+.header h1 { font-size: 16px; color: #7dd3fc; }
+.header p  { font-size: 11px; color: #64748b; }
+
+/* ── 구조 선택 탭 (5개 큰 버튼) ── */
+.tab-row {
+  display: flex;
+  gap: 6px;
+  padding: 10px 16px;
+  background: #0a0d1a;
+  border-bottom: 1px solid #1e3a6e;
+  flex-shrink: 0;
+}
+.tab-btn {
+  flex: 1;
+  padding: 10px 4px;
+  border-radius: 10px;
+  border: 2px solid transparent;
+  background: #111827;
+  cursor: pointer;
+  transition: all 0.25s;
+  text-align: center;
+}
+.tab-btn:hover { background: #1a2540; }
+.tab-btn.active {
+  border-color: var(--c);
+  background: rgba(var(--cr), 0.12);
+  box-shadow: 0 0 16px rgba(var(--cr), 0.25);
+}
+.tab-icon { font-size: 22px; display: block; margin-bottom: 3px; }
+.tab-name { font-size: 12px; font-weight: bold; color: #e2e8f0; display: block; }
+.tab-min  { font-size: 10px; color: #64748b; display: block; }
+.tab-ratio{
+  margin-top: 4px;
+  font-size: 11px;
+  font-weight: bold;
+  color: var(--c);
+  display: block;
+}
+
+/* ── 본문 ── */
+.body {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+  gap: 0;
+}
+
+/* ── 캔버스 영역 ── */
+.canvas-area {
+  flex: 1;
+  position: relative;
+  background: #07091400;
+  display: flex;
+  flex-direction: column;
+}
+#mainCanvas {
+  flex: 1;
+  width: 100%;
+  display: block;
+}
+
+/* 캔버스 위 배지 */
+.badges {
+  position: absolute;
+  top: 10px; left: 10px;
+  display: flex;
+  gap: 6px;
+  pointer-events: none;
+}
+.badge {
+  background: rgba(10,15,35,0.88);
+  border: 1px solid #1e3a6e;
+  border-radius: 20px;
+  padding: 4px 12px;
+  font-size: 11px;
+  color: #7dd3fc;
+}
+.badge b { color: #fbbf24; }
+
+/* 하단 산소 트랙 */
+.oxy-row {
+  background: #0a0d1a;
+  border-top: 1px solid #1e3a6e;
+  padding: 8px 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+.oxy-label { font-size: 10px; color: #4a6a8a; white-space: nowrap; }
+.oxy-steps {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  flex: 1;
+}
+.oxy-node {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  flex: 1;
+}
+.oxy-circle {
+  width: 34px; height: 34px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: bold;
+  border: 2px solid #1e3a6e;
+  color: #334155;
+  background: #111827;
+  transition: all 0.4s;
+}
+.oxy-circle.on {
+  border-color: #ef4444;
+  background: rgba(239,68,68,0.2);
+  color: #fca5a5;
+  box-shadow: 0 0 10px rgba(239,68,68,0.4);
+}
+.oxy-txt { font-size: 9px; color: #334155; transition: color 0.4s; }
+.oxy-txt.on { color: #fca5a5; }
+.oxy-line {
+  height: 3px;
+  flex: 0.3;
+  background: #1e3a6e;
+  border-radius: 2px;
+  transition: background 0.4s;
+  margin-bottom: 14px;
+}
+.oxy-line.on { background: #ef4444; box-shadow: 0 0 6px #ef4444; }
+
+/* ── 오른쪽 정보 패널 ── */
+.info-panel {
+  width: 240px;
+  background: #0e1528;
+  border-left: 1px solid #1e3a6e;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  flex-shrink: 0;
+}
+
+/* 광물 카드 */
+.mineral-card {
+  padding: 14px;
+  border-bottom: 1px solid #1a2e4a;
+}
+.mc-name { font-size: 15px; font-weight: bold; color: #7dd3fc; }
+.mc-sub  { font-size: 10px; color: #4a6a8a; margin: 2px 0 10px; }
+.mc-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.stat {
+  background: #111827;
+  border: 1px solid #1e3a6e;
+  border-radius: 8px;
+  padding: 7px;
+  text-align: center;
+}
+.stat-lbl { font-size: 9px; color: #4a6a8a; margin-bottom: 3px; }
+.stat-val { font-size: 14px; font-weight: bold; color: #fbbf24; }
+.stat-val.sm { font-size: 11px; }
+
+/* 저항성 */
+.res-wrap {
+  padding: 12px 14px;
+  border-bottom: 1px solid #1a2e4a;
+}
+.res-top {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  color: #4a6a8a;
+  margin-bottom: 5px;
+}
+.res-track {
+  height: 12px;
+  background: #111827;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1px solid #1e3a6e;
+}
+.res-fill {
+  height: 100%;
+  border-radius: 6px;
+  transition: width .6s cubic-bezier(.4,0,.2,1), background .4s;
+}
+.res-stars {
+  text-align: center;
+  margin-top: 5px;
+  font-size: 13px;
+  letter-spacing: 2px;
+}
+
+/* 설명 */
+.desc {
+  padding: 12px 14px;
+  font-size: 11px;
+  line-height: 1.8;
+  color: #94a3b8;
+  border-bottom: 1px solid #1a2e4a;
+  flex-shrink: 0;
+}
+.desc strong { color: #fbbf24; }
+.desc em { color: #7dd3fc; font-style: normal; }
+
+/* 비교표 */
+.table-wrap {
+  padding: 10px 14px 16px;
+}
+.tbl-head { font-size: 10px; color: #4a9eff; font-weight: bold; margin-bottom: 7px; }
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 10px;
+}
+th {
+  background: #111827;
+  color: #4a9eff;
+  padding: 5px 3px;
+  border: 1px solid #1e3a6e;
+  font-size: 9px;
+}
+td {
+  padding: 5px 3px;
+  border: 1px solid #12243a;
+  text-align: center;
+  color: #94a3b8;
+}
+tr.hl td { background: rgba(125,211,252,0.08); color: #e2e8f0; }
+
+/* 슬라이더 2개만 (심플) */
+.ctrl-wrap {
+  padding: 10px 14px;
+  border-bottom: 1px solid #1a2e4a;
+}
+.ctrl-title { font-size: 10px; color: #4a9eff; font-weight: bold; margin-bottom: 8px; }
+.sl-row { margin-bottom: 9px; }
+.sl-top { display: flex; justify-content: space-between; font-size: 10px; color: #64748b; margin-bottom: 4px; }
+.sl-top b { color: #7dd3fc; }
+input[type=range] {
+  width: 100%; height: 4px;
+  -webkit-appearance: none;
+  background: #1e3a5f; border-radius: 2px; outline: none; cursor: pointer;
+}
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 13px; height: 13px;
+  border-radius: 50%;
+  background: #7dd3fc;
+  box-shadow: 0 0 5px rgba(125,211,252,0.5);
+}
+
+/* 제어 버튼 */
+.btn-row {
+  display: flex;
+  gap: 6px;
+  padding: 10px 14px;
+  border-bottom: 1px solid #1a2e4a;
+}
+.cbtn {
+  flex: 1;
+  padding: 8px 4px;
+  border-radius: 8px;
+  border: 1px solid #1e3a6e;
+  background: #111827;
+  color: #94a3b8;
+  cursor: pointer;
+  font-size: 10px;
+  transition: all .2s;
+  text-align: center;
+}
+.cbtn:hover { background: #1a2540; color: #fff; }
+.cbtn.on { background: rgba(125,211,252,0.15); border-color: #7dd3fc; color: #7dd3fc; }
+.cbtn.red { border-color: #4a1a1a; color: #f87171; }
+.cbtn.red:hover { background: rgba(248,113,113,0.12); }
+
+::-webkit-scrollbar { width: 3px; }
+::-webkit-scrollbar-thumb { background: #1e3a6e; border-radius: 2px; }
+</style>
+</head>
+<body>
+
+<!-- 헤더 -->
+<div class="header">
+  <div>
+    <h1>🔬 규산염 광물의 결합구조 탐구</h1>
+    <p>SiO₄ 사면체의 산소 공유 개수에 따라 달라지는 광물 구조</p>
+  </div>
+  <div style="font-size:11px;color:#4a6a8a;text-align:right;">
+    공유 산소 ↑ → 구조 안정성 ↑ → 풍화 저항성 ↑
+  </div>
+</div>
+
+<!-- 구조 선택 탭 -->
+<div class="tab-row">
+  <button class="tab-btn active" id="t-isolated" onclick="sel('isolated')"
+          style="--c:#4ade80;--cr:74,222,128">
+    <span class="tab-icon">🟢</span>
+    <span class="tab-name">독립형</span>
+    <span class="tab-min">감람석</span>
+    <span class="tab-ratio">Si:O = 1:4</span>
+  </button>
+  <button class="tab-btn" id="t-single" onclick="sel('single')"
+          style="--c:#60a5fa;--cr:96,165,250">
+    <span class="tab-icon">🔵</span>
+    <span class="tab-name">단사슬</span>
+    <span class="tab-min">휘석</span>
+    <span class="tab-ratio">Si:O = 1:3</span>
+  </button>
+  <button class="tab-btn" id="t-double" onclick="sel('double')"
+          style="--c:#a78bfa;--cr:167,139,250">
+    <span class="tab-icon">🟣</span>
+    <span class="tab-name">복사슬</span>
+    <span class="tab-min">각섬석</span>
+    <span class="tab-ratio">Si:O = 4:11</span>
+  </button>
+  <button class="tab-btn" id="t-sheet" onclick="sel('sheet')"
+          style="--c:#fb923c;--cr:251,146,60">
+    <span class="tab-icon">🟠</span>
+    <span class="tab-name">판상</span>
+    <span class="tab-min">흑운모</span>
+    <span class="tab-ratio">Si:O = 2:5</span>
+  </button>
+  <button class="tab-btn" id="t-network" onclick="sel('network')"
+          style="--c:#f87171;--cr:248,113,113">
+    <span class="tab-icon">🔴</span>
+    <span class="tab-name">망상</span>
+    <span class="tab-min">석영</span>
+    <span class="tab-ratio">Si:O = 1:2</span>
+  </button>
+</div>
+
+<!-- 본문 -->
+<div class="body">
+
+  <!-- 캔버스 -->
+  <div class="canvas-area">
+    <canvas id="mainCanvas"></canvas>
+
+    <div class="badges">
+      <div class="badge">구조 <b id="bv-type">독립형</b></div>
+      <div class="badge">Si:O = <b id="bv-ratio">1:4</b></div>
+      <div class="badge">공유산소 <b id="bv-shared">0개</b></div>
+    </div>
+
+    <!-- 산소 공유 트랙 -->
+    <div class="oxy-row">
+      <div class="oxy-label">산소<br>공유 상태</div>
+      <div class="oxy-steps" id="oxySteps"></div>
+    </div>
+  </div>
+
+  <!-- 오른쪽 정보 패널 -->
+  <div class="info-panel">
+
+    <div class="mineral-card">
+      <div class="mc-name" id="mc-name">감람석 (Olivine)</div>
+      <div class="mc-sub"  id="mc-sub">독립형 · Isolated</div>
+      <div class="mc-stats">
+        <div class="stat">
+          <div class="stat-lbl">Si : O</div>
+          <div class="stat-val" id="mc-ratio">1 : 4</div>
+        </div>
+        <div class="stat">
+          <div class="stat-lbl">공유 산소</div>
+          <div class="stat-val" id="mc-shared">0개</div>
+        </div>
+        <div class="stat">
+          <div class="stat-lbl">화학식</div>
+          <div class="stat-val sm" id="mc-formula">(SiO₄)⁴⁻</div>
+        </div>
+        <div class="stat">
+          <div class="stat-lbl">결정 형태</div>
+          <div class="stat-val sm" id="mc-crystal">등축형</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="res-wrap">
+      <div class="res-top">
+        <span>풍화 저항성</span>
+        <span id="res-pct" style="color:#fbbf24">20%</span>
+      </div>
+      <div class="res-track">
+        <div class="res-fill" id="resFill" style="width:20%"></div>
+      </div>
+      <div class="res-stars" id="resStars">
+        <span style="color:#fbbf24">★</span><span style="color:#1e3a6e">★★★★</span>
+      </div>
+    </div>
+
+    <div class="desc" id="descBox">
+      <strong>📖 독립형 구조</strong><br>
+      SiO₄ 사면체가 <em>산소를 공유하지 않고</em> 독립적으로 존재합니다.<br>
+      금속 양이온(Mg²⁺, Fe²⁺)이 사면체 사이를 연결하며, 풍화에 가장 취약합니다.
+    </div>
+
+    <!-- 슬라이더 2개 -->
+    <div class="ctrl-wrap">
+      <div class="ctrl-title">🎛 조작</div>
+      <div class="sl-row">
+        <div class="sl-top"><span>확대/축소</span><b id="sv-zoom">1.0×</b></div>
+        <input type="range" min="6" max="18" value="10" oninput="onZoom(this.value)">
+      </div>
+      <div class="sl-row">
+        <div class="sl-top"><span>회전 속도</span><b id="sv-rot">1.0×</b></div>
+        <input type="range" min="0" max="40" value="8" oninput="onRot(this.value)">
+      </div>
+    </div>
+
+    <!-- 버튼 -->
+    <div class="btn-row">
+      <button class="cbtn" id="rotBtn" onclick="toggleRot()">▶ 회전</button>
+      <button class="cbtn" id="cmpBtn" onclick="toggleCmp()">⊞ 비교</button>
+      <button class="cbtn red" onclick="doReset()">↺</button>
+    </div>
+
+    <!-- 비교표 -->
+    <div class="table-wrap">
+      <div class="tbl-head">📊 구조별 비교</div>
+      <table>
+        <thead>
+          <tr><th>구조</th><th>Si:O</th><th>공유O</th><th>저항성</th></tr>
+        </thead>
+        <tbody id="cmpBody">
+          <tr class="hl"><td>🟢 독립형</td><td>1:4</td><td>0</td><td>★☆☆☆☆</td></tr>
+          <tr><td>🔵 단사슬</td><td>1:3</td><td>2</td><td>★★☆☆☆</td></tr>
+          <tr><td>🟣 복사슬</td><td>4:11</td><td>2.5</td><td>★★★☆☆</td></tr>
+          <tr><td>🟠 판상</td><td>2:5</td><td>3</td><td>★★★★☆</td></tr>
+          <tr><td>🔴 망상</td><td>1:2</td><td>4</td><td>★★★★★</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+</div>
+
+<!-- 비교 오버레이 -->
+<div id="cmpOverlay" style="
+  display:none; position:fixed; inset:0; background:#07091af5;
+  z-index:100; flex-direction:column; padding:16px; gap:10px;">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-shrink:0;">
+    <span style="color:#7dd3fc;font-size:14px;font-weight:bold;">📊 5대 구조 동시 비교</span>
+    <button onclick="toggleCmp()" style="
+      background:#1e3a6e;border:none;color:#7dd3fc;padding:6px 14px;
+      border-radius:6px;cursor:pointer;font-size:12px;">✖ 닫기</button>
+  </div>
+  <div style="display:flex;gap:10px;flex:1;overflow:hidden;" id="cmpCells"></div>
+</div>
+
+<script>
+/* ─────────────────────────────
+   데이터
+───────────────────────────── */
+const DATA = {
+  isolated:{
+    name:'감람석 (Olivine)', sub:'독립형 · Isolated',
+    ratio:'1 : 4', shared:'0개', sharedN:0,
+    formula:'(SiO₄)⁴⁻', crystal:'등축형',
+    res:20, color:'#4ade80',
+    resGrad:'linear-gradient(90deg,#ef4444,#f97316)',
+    stars:'<span style="color:#fbbf24">★</span><span style="color:#1e3a6e">★★★★</span>',
+    desc:'<strong>📖 독립형 구조</strong><br>SiO₄ 사면체가 <em>산소를 공유하지 않고</em> 독립적으로 존재합니다.<br>금속 양이온(Mg²⁺, Fe²⁺)이 사면체 사이를 연결하며, 풍화에 가장 취약합니다.'
+  },
+  single:{
+    name:'휘석 (Pyroxene)', sub:'단사슬 · Single Chain',
+    ratio:'1 : 3', shared:'2개', sharedN:2,
+    formula:'(SiO₃)²⁻', crystal:'주상형',
+    res:40, color:'#60a5fa',
+    resGrad:'linear-gradient(90deg,#f97316,#eab308)',
+    stars:'<span style="color:#fbbf24">★★</span><span style="color:#1e3a6e">★★★</span>',
+    desc:'<strong>📖 단사슬 구조</strong><br>각 사면체가 <em>2개의 산소</em>를 공유하여 1차원 사슬을 만듭니다.<br>사슬 방향으로 강한 결합이 발달해 주상 결정이 됩니다.'
+  },
+  double:{
+    name:'각섬석 (Amphibole)', sub:'복사슬 · Double Chain',
+    ratio:'4 : 11', shared:'2~3개', sharedN:2.5,
+    formula:'(Si₄O₁₁)⁶⁻', crystal:'장주상형',
+    res:60, color:'#a78bfa',
+    resGrad:'linear-gradient(90deg,#eab308,#84cc16)',
+    stars:'<span style="color:#fbbf24">★★★</span><span style="color:#1e3a6e">★★</span>',
+    desc:'<strong>📖 복사슬 구조</strong><br>두 사슬이 산소를 교차 공유하여 <em>이중 사슬</em>을 형성합니다.<br>일부 사면체는 2개, 일부는 3개의 산소를 공유합니다.'
+  },
+  sheet:{
+    name:'흑운모 (Biotite)', sub:'판상 · Sheet',
+    ratio:'2 : 5', shared:'3개', sharedN:3,
+    formula:'(Si₂O₅)²⁻', crystal:'판상/인편형',
+    res:80, color:'#fb923c',
+    resGrad:'linear-gradient(90deg,#84cc16,#22d3ee)',
+    stars:'<span style="color:#fbbf24">★★★★</span><span style="color:#1e3a6e">★</span>',
+    desc:'<strong>📖 판상 구조</strong><br>각 사면체가 <em>3개의 산소</em>를 공유하여 2차원 판을 만듭니다.<br>층간 결합이 약해 얇게 벗겨지는(박리) 성질을 보입니다.'
+  },
+  network:{
+    name:'석영 (Quartz)', sub:'망상 · Network',
+    ratio:'1 : 2', shared:'4개', sharedN:4,
+    formula:'SiO₂', crystal:'육방추상형',
+    res:100, color:'#f87171',
+    resGrad:'linear-gradient(90deg,#22d3ee,#7dd3fc)',
+    stars:'<span style="color:#fbbf24">★★★★★</span>',
+    desc:'<strong>📖 망상 구조</strong><br>모든 산소(<em>4개</em>)를 이웃 사면체와 공유하여 3차원 망을 형성합니다.<br>순수 SiO₂로, 풍화 저항성이 가장 높습니다.'
+  }
+};
+const TYPES = ['isolated','single','double','sheet','network'];
+
+/* ─────────────────────────────
+   상태
+───────────────────────────── */
+let cur = 'isolated';
+let rotating = false;
+let comparing = false;
+let angle = 0;
+let zoom = 1.0;
+let rotSpd = 0.4;
+let rafId = null;
+let cmpRafId = null;
+let cmpAngles = [0,0,0,0,0];
+
+/* ─────────────────────────────
+   캔버스
+───────────────────────────── */
+const cv = document.getElementById('mainCanvas');
+const ctx = cv.getContext('2d');
+
+function resize() {
+  const area = cv.parentElement;
+  cv.width  = area.clientWidth;
+  cv.height = area.clientHeight - document.querySelector('.oxy-row').offsetHeight;
+  draw();
+}
+
+/* ─────────────────────────────
+   구조 선택
+───────────────────────────── */
+function sel(type) {
+  cur = type;
+  const d = DATA[type];
+  TYPES.forEach(t => document.getElementById('t-'+t).classList.toggle('active', t===type));
+
+  // 배지
+  document.getElementById('bv-type').textContent   = d.sub.split('·')[0].trim();
+  document.getElementById('bv-ratio').textContent  = d.ratio.replace(' ','');
+  document.getElementById('bv-shared').textContent = d.shared;
+
+  // 패널
+  document.getElementById('mc-name').textContent    = d.name;
+  document.getElementById('mc-sub').textContent     = d.sub;
+  document.getElementById('mc-ratio').textContent   = d.ratio;
+  document.getElementById('mc-shared').textContent  = d.shared;
+  document.getElementById('mc-formula').textContent = d.formula;
+  document.getElementById('mc-crystal').textContent = d.crystal;
+  document.getElementById('resFill').style.width      = d.res+'%';
+  document.getElementById('resFill').style.background = d.resGrad;
+  document.getElementById('res-pct').textContent    = d.res+'%';
+  document.getElementById('resStars').innerHTML     = d.stars;
+  document.getElementById('descBox').innerHTML      = d.desc;
+
+  // 비교표
+  document.querySelectorAll('#cmpBody tr')
+    .forEach((r,i) => r.classList.toggle('hl', TYPES[i]===type));
+
+  // 산소 트랙
+  buildOxy(d.sharedN);
+
+  if (!rotating) draw();
+}
+
+/* ─────────────────────────────
+   산소 트랙
+───────────────────────────── */
+function buildOxy(n) {
+  const el = document.getElementById('oxySteps');
+  el.innerHTML = '';
+  for (let i = 0; i < 4; i++) {
+    if (i > 0) {
+      const line = document.createElement('div');
+      line.className = 'oxy-line' + (i <= n-1 ? ' on' : i < n ? ' on' : '');
+      el.appendChild(line);
+    }
+    const node = document.createElement('div');
+    node.className = 'oxy-node';
+    const on = i < n;
+    node.innerHTML = `
+      <div class="oxy-circle ${on?'on':[]}">O${i+1}</div>
+      <div class="oxy-txt ${on?'on':[]}">${on?'공유':'비공유'}</div>`;
+    el.appendChild(node);
+  }
+}
+
+/* ─────────────────────────────
+   슬라이더
+───────────────────────────── */
+function onZoom(v) {
+  zoom = v/10;
+  document.getElementById('sv-zoom').textContent = zoom.toFixed(1)+'×';
+  if (!rotating) draw();
+}
+function onRot(v) {
+  rotSpd = v/20;
+  document.getElementById('sv-rot').textContent = (v/8).toFixed(1)+'×';
+}
+
+/* ─────────────────────────────
+   회전
+───────────────────────────── */
+function toggleRot() {
+  rotating = !rotating;
+  const b = document.getElementById('rotBtn');
+  b.textContent = rotating ? '⏸ 정지' : '▶ 회전';
+  b.classList.toggle('on', rotating);
+  if (rotating) loop(); else cancelAnimationFrame(rafId);
+}
+function loop() {
+  angle += rotSpd * 0.018;
+  draw();
+  rafId = requestAnimationFrame(loop);
+}
+
+/* ─────────────────────────────
+   비교 모드
+───────────────────────────── */
+function toggleCmp() {
+  comparing = !comparing;
+  const b = document.getElementById('cmpBtn');
+  b.textContent = comparing ? '✖ 닫기' : '⊞ 비교';
+  b.classList.toggle('on', comparing);
+  const ov = document.getElementById('cmpOverlay');
+  ov.style.display = comparing ? 'flex' : 'none';
+  if (comparing) { buildCmpCells(); cmpLoop(); }
+  else cancelAnimationFrame(cmpRafId);
+}
+
+function buildCmpCells() {
+  const wrap = document.getElementById('cmpCells');
+  wrap.innerHTML = '';
+  TYPES.forEach((type, i) => {
+    const d = DATA[type];
+    const cell = document.createElement('div');
+    cell.style.cssText = `flex:1;display:flex;flex-direction:column;
+      background:#0e1528;border:1px solid #1e3a6e;border-radius:10px;overflow:hidden;`;
+    cell.innerHTML = `
+      <div style="padding:6px 10px;background:#111827;border-bottom:1px solid #1e3a6e;
+        display:flex;justify-content:space-between;align-items:center;flex-shrink:0;">
+        <span style="font-size:12px;font-weight:bold;color:${d.color}">${d.sub.split('·')[0].trim()}</span>
+        <span style="font-size:10px;color:#64748b">${d.ratio}</span>
+      </div>
+      <canvas id="cc-${type}" style="flex:1;width:100%;"></canvas>
+      <div style="padding:5px;text-align:center;font-size:10px;color:#64748b;flex-shrink:0;">
+        ${d.name.split(' ')[0]} | 공유 ${d.shared}
+      </div>`;
+    wrap.appendChild(cell);
+  });
+  // 캔버스 사이즈 설정
+  setTimeout(() => {
+    TYPES.forEach(t => {
+      const c = document.getElementById('cc-'+t);
+      if (c) { c.width = c.offsetWidth; c.height = c.offsetHeight; }
+    });
+  }, 50);
+}
+
+function cmpLoop() {
+  TYPES.forEach((t,i) => {
+    cmpAngles[i] += 0.015;
+    const c = document.getElementById('cc-'+t);
+    if (c && c.width > 0) drawMini(c, t, cmpAngles[i]);
+  });
+  cmpRafId = requestAnimationFrame(cmpLoop);
+}
+
+/* ─────────────────────────────
+   초기화
+───────────────────────────── */
+function doReset() {
+  rotating = false; comparing = false; angle = 0; zoom = 1.0; rotSpd = 0.4;
+  document.getElementById('rotBtn').textContent = '▶ 회전';
+  document.getElementById('rotBtn').classList.remove('on');
+  document.getElementById('cmpBtn').textContent = '⊞ 비교';
+  document.getElementById('cmpBtn').classList.remove('on');
+  document.getElementById('cmpOverlay').style.display = 'none';
+  document.querySelectorAll('input[type=range]').forEach(el => {
+    if (el.id !== 'sl-bond') el.value = el.id ? (el.max > 15 ? 10 : 8) : 10;
+  });
+  document.getElementById('sv-zoom').textContent = '1.0×';
+  document.getElementById('sv-rot').textContent  = '1.0×';
+  cancelAnimationFrame(rafId);
+  cancelAnimationFrame(cmpRafId);
+  sel('isolated');
+}
+
+/* ─────────────────────────────
+   원자 드로잉 공통
+───────────────────────────── */
+function drawSi(c, x, y, r) {
+  const g = c.createRadialGradient(x-r*.3,y-r*.3,0,x,y,r);
+  g.addColorStop(0,'#fff7cc'); g.addColorStop(.6,'#fbbf24'); g.addColorStop(1,'#92400e');
+  c.fillStyle = g;
+  c.beginPath(); c.arc(x,y,r,0,Math.PI*2); c.fill();
+  c.strokeStyle='rgba(251,191,36,.6)'; c.lineWidth=1; c.stroke();
+  c.fillStyle='#1a0a00';
+  c.font=`bold ${Math.max(7,r*.75)}px Arial`;
+  c.textAlign='center'; c.textBaseline='middle';
+  c.fillText('Si',x,y);
+}
+
+function drawO(c, x, y, r, shared) {
+  const col  = shared ? '#ef4444' : '#f97316';
+  const lite = shared ? 'rgba(239,68,68,.35)' : 'rgba(249,115,22,.25)';
+  const gw = c.createRadialGradient(x,y,0,x,y,r*2.2);
+  gw.addColorStop(0,lite); gw.addColorStop(1,'rgba(0,0,0,0)');
+  c.fillStyle=gw; c.beginPath(); c.arc(x,y,r*2.2,0,Math.PI*2); c.fill();
+
+  const g = c.createRadialGradient(x-r*.3,y-r*.3,0,x,y,r);
+  if (shared) { g.addColorStop(0,'#fecaca'); g.addColorStop(.6,'#ef4444'); g.addColorStop(1,'#7f1d1d'); }
+  else        { g.addColorStop(0,'#fed7aa'); g.addColorStop(.6,'#f97316'); g.addColorStop(1,'#7c2d12'); }
+  c.fillStyle=g; c.beginPath(); c.arc(x,y,r,0,Math.PI*2); c.fill();
+  c.strokeStyle=col; c.lineWidth=1.2; c.stroke();
+  c.fillStyle='#fff';
+  c.font=`bold ${Math.max(6,r*.7)}px Arial`;
+  c.textAlign='center'; c.textBaseline='middle';
+  c.fillText('O',x,y);
+}
+
+function drawM(c, x, y, r) {
+  const g = c.createRadialGradient(x-r*.3,y-r*.3,0,x,y,r);
+  g.addColorStop(0,'#bae6fd'); g.addColorStop(.6,'#3b82f6'); g.addColorStop(1,'#1e3a8a');
+  c.fillStyle=g; c.beginPath(); c.arc(x,y,r,0,Math.PI*2); c.fill();
+  c.strokeStyle='#60a5fa'; c.lineWidth=1; c.stroke();
+  c.fillStyle='#fff'; c.font=`bold ${Math.max(5,r*.65)}px Arial`;
+  c.textAlign='center'; c.textBaseline='middle'; c.fillText('M',x,y);
+}
+
+function line(c, x1,y1,x2,y2,alpha) {
+  c.strokeStyle=`rgba(125,211,252,${alpha*.85})`;
+  c.lineWidth=Math.max(1,1.8*zoom);
+  c.beginPath(); c.moveTo(x1,y1); c.lineTo(x2,y2); c.stroke();
+}
+
+/* ─────────────────────────────
+   사면체 3D 투영
+───────────────────────────── */
+function tetra3D(c, cx,cy,sz,aOff,sharedN,ang){
+  const s=sz*zoom, a=ang+aOff;
+  const pts=[
+    {x:0,    y:-s,   z:0},
+    {x:s*.9, y:s*.35,z:s*.4},
+    {x:-s*.9,y:s*.35,z:s*.4},
+    {x:0,    y:s*.2, z:-s*.9}
+  ];
+  const pr=pts.map((p,i)=>{
+    const rx=p.x*Math.cos(a)-p.z*Math.sin(a);
+    const rz=p.x*Math.sin(a)+p.z*Math.cos(a);
+    return {sx:cx+rx, sy:cy+p.y*.6+rz*.18, z:rz, i};
+  }).sort((a,b)=>a.z-b.z);
+
+  pr.forEach(p=>{
+    const al=0.3+(p.z+s)/(2*s)*.6;
+    line(c,cx,cy,p.sx,p.sy,Math.min(1,al));
+  });
+  pr.forEach(p=>{
+    const df=0.75+(p.z+s)/(2*s)*.25;
+    drawO(c,p.sx,p.sy,Math.max(7,11*zoom*df), p.i<sharedN);
+  });
+  drawSi(c,cx,cy,Math.max(9,13*zoom));
+}
+
+/* ─────────────────────────────
+   메인 드로잉
+───────────────────────────── */
+function draw() {
+  const w=cv.width, h=cv.height;
+  ctx.clearRect(0,0,w,h);
+
+  // 배경
+  const bg=ctx.createRadialGradient(w/2,h/2,0,w/2,h/2,Math.max(w,h)*.7);
+  bg.addColorStop(0,'#0f1629'); bg.addColorStop(1,'#070a14');
+  ctx.fillStyle=bg; ctx.fillRect(0,0,w,h);
+
+  // 격자
+  ctx.strokeStyle='rgba(30,58,95,0.25)'; ctx.lineWidth=1;
+  for(let x=0;x<w;x+=50){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke();}
+  for(let y=0;y<h;y+=50){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();}
+
+  switch(cur){
+    case 'isolated': dIsolated(w,h); break;
+    case 'single':   dSingle(w,h);   break;
+    case 'double':   dDouble(w,h);   break;
+    case 'sheet':    dSheet(w,h);    break;
+    case 'network':  dNetwork(w,h);  break;
+  }
+}
+
+/* ── 독립형 ── */
+function dIsolated(w,h){
+  const cy=h/2, sp=150*zoom;
+  const xs=[w/2-sp, w/2, w/2+sp];
+  // 금속 이온
+  const ms=[{x:w/2-sp*.5,y:cy+55*zoom},{x:w/2+sp*.5,y:cy+55*zoom},
+            {x:w/2-sp*.5,y:cy-55*zoom},{x:w/2+sp*.5,y:cy-55*zoom}];
+  ctx.setLineDash([4,5]);
+  ms.forEach(m=>{ xs.forEach(x=>{ if(Math.hypot(m.x-x,m.y-cy)<140*zoom){
+    ctx.strokeStyle='rgba(96,165,250,0.18)'; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.moveTo(m.x,m.y); ctx.lineTo(x,cy); ctx.stroke();
+  }});});
+  ctx.setLineDash([]);
+  ms.forEach(m=>drawM(ctx,m.x,m.y,10*zoom));
+  xs.forEach((x,i)=>tetra3D(ctx,x,cy,52,i*.7,0,angle));
+  footer(w,h,'독립형 | 공유 산소 0개 | Si:O = 1:4 | 대표: 감람석');
+}
+
+/* ── 단사슬 ── */
+function dSingle(w,h){
+  const cy=h/2, n=6;
+  const gap=Math.min(120,(w-100)/n)*zoom;
+  const sx=w/2-(n-1)*gap/2;
+  const yo=55*zoom, ro=9*zoom, rs=11*zoom;
+  for(let i=0;i<n;i++){
+    const x=sx+i*gap;
+    line(ctx,x,cy,x,cy-yo,.8); line(ctx,x,cy,x,cy+yo,.8);
+    drawO(ctx,x,cy-yo,ro,false); drawO(ctx,x,cy+yo,ro,false);
+    if(i<n-1){
+      const mx=x+gap/2;
+      line(ctx,x,cy,mx,cy,.9); line(ctx,mx,cy,x+gap,cy,.9);
+      drawO(ctx,mx,cy,ro,true);
+    }
+  }
+  for(let i=0;i<n;i++) drawSi(ctx,sx+i*gap,cy,rs);
+  footer(w,h,'단사슬 | 공유 산소 2개 | Si:O = 1:3 | 대표: 휘석');
+}
+
+/* ── 복사슬 ── */
+function dDouble(w,h){
+  const off=60*zoom, cy1=h/2-off, cy2=h/2+off;
+  const n=5;
+  const gap=Math.min(115,(w-100)/n)*zoom;
+  const sx=w/2-(n-1)*gap/2;
+  const yo=42*zoom, ro=8*zoom, rs=10*zoom;
+
+  function chainRow(cy, up){
+    for(let i=0;i<n;i++){
+      const x=sx+i*gap;
+      const oy=up ? cy-yo : cy+yo;
+      line(ctx,x,cy,x,oy,.8); drawO(ctx,x,oy,ro,false);
+      if(i<n-1){
+        const mx=x+gap/2;
+        line(ctx,x,cy,mx,cy,.9); line(ctx,mx,cy,x+gap,cy,.9);
+        drawO(ctx,mx,cy,ro,true);
+      }
+    }
+    for(let i=0;i<n;i++) drawSi(ctx,sx+i*gap,cy,rs);
+  }
+
+  // 사슬간 연결
+  for(let i=0;i<n;i++){
+    const x=sx+i*gap;
+    ctx.setLineDash([3,4]);
+    line(ctx,x,cy1,x,cy2,.35);
+    ctx.setLineDash([]);
+    drawO(ctx,x,(cy1+cy2)/2,ro,true);
+  }
+  chainRow(cy1,true); chainRow(cy2,false);
+  footer(w,h,'복사슬 | 공유 산소 ≈2.5개 | Si:O = 4:11 | 대표: 각섬석');
+}
+
+/* ── 판상 ── */
+function dSheet(w,h){
+  const cols=6, rows=3;
+  const cw=(w-80)/cols, ch=(h-80)/rows;
+  const sx=40, sy=40, ro=7*zoom, rs=9*zoom;
+
+  // 층 배경
+  for(let r=0;r<=rows;r++){
+    ctx.strokeStyle = r===0||r===rows ? 'rgba(251,146,60,0.4)':'rgba(251,146,60,0.12)';
+    ctx.lineWidth   = r===0||r===rows ? 2:1;
+    ctx.setLineDash(r===0||r===rows?[]:[5,5]);
+    ctx.beginPath(); ctx.moveTo(sx,sy+r*ch); ctx.lineTo(sx+cols*cw,sy+r*ch); ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  for(let r=0;r<rows;r++) for(let c=0;c<cols;c++){
+    const cx=sx+(c+.5)*cw, cy=sy+(r+.5)*ch;
+    if(c<cols-1){ const ox=cx+cw/2; line(ctx,cx,cy,ox,cy,.9); line(ctx,ox,cy,cx+cw,cy,.9); drawO(ctx,ox,cy,ro,true); }
+    if(r<rows-1){ const oy=cy+ch/2; line(ctx,cx,cy,cx,oy,.9); line(ctx,cx,oy,cx,cy+ch,.9); drawO(ctx,cx,oy,ro,true); }
+    if(r===0)       { drawO(ctx,cx,sy-15,ro,false); line(ctx,cx,cy,cx,sy-15,.45); }
+    if(r===rows-1)  { drawO(ctx,cx,sy+rows*ch+15,ro,false); line(ctx,cx,cy,cx,sy+rows*ch+15,.45); }
+  }
+  for(let r=0;r<rows;r++) for(let c=0;c<cols;c++)
+    drawSi(ctx,sx+(c+.5)*cw,sy+(r+.5)*ch,rs);
+
+  footer(w,h,'판상 | 공유 산소 3개 | Si:O = 2:5 | 대표: 흑운모');
+}
+
+/* ── 망상 ── */
+function dNetwork(w,h){
+  const cols=7, rows=5;
+  const cw=(w-80)/cols, ch=(h-70)/rows;
+  const sx=40, sy=35, ro=6*zoom, rs=8*zoom;
+  const dz=angle;
+  for(let r=0;r<=rows;r++) for(let c=0;c<=cols;c++){
+    const cx=sx+c*cw+Math.sin(dz+r*.6)*9;
+    const cy=sy+r*ch+Math.cos(dz+c*.6)*7;
+    if(c<cols){ const nx=sx+(c+1)*cw+Math.sin(dz+r*.6)*9;
+      line(ctx,cx,cy,nx,cy,.7); drawO(ctx,(cx+nx)/2,cy,ro,true); }
+    if(r<rows){ const cx2=sx+c*cw+Math.sin(dz+(r+1)*.6)*9, ny=sy+(r+1)*ch+Math.cos(dz+c*.6)*7;
+      line(ctx,cx,cy,cx2,ny,.7); drawO(ctx,(cx+cx2)/2,(cy+ny)/2,ro,true); }
+  }
+  for(let r=0;r<=rows;r++) for(let c=0;c<=cols;c++)
+    drawSi(ctx, sx+c*cw+Math.sin(dz+r*.6)*9, sy+r*ch+Math.cos(dz+c*.6)*7, rs);
+
+  footer(w,h,'망상 | 공유 산소 4개 | Si:O = 1:2 | 대표: 석영');
+}
+
+/* ─────────────────────────────
+   하단 레이블
+───────────────────────────── */
+function footer(w,h,txt){
+  ctx.font='12px Malgun Gothic,sans-serif';
+  const tw=ctx.measureText(txt).width, pad=14, bh=26;
+  ctx.fillStyle='rgba(5,10,25,0.8)';
+  rrect(ctx, w/2-tw/2-pad, h-bh-6, tw+pad*2, bh, 6);
+  ctx.fill();
+  ctx.strokeStyle='rgba(30,58,95,0.6)'; ctx.lineWidth=1; ctx.stroke();
+  ctx.fillStyle='#7dd3fc'; ctx.textAlign='center'; ctx.textBaseline='middle';
+  ctx.fillText(txt, w/2, h-bh/2-6+bh/2);
+}
+function rrect(c,x,y,w,h,r){
+  c.beginPath();
+  c.moveTo(x+r,y); c.lineTo(x+w-r,y); c.quadraticCurveTo(x+w,y,x+w,y+r);
+  c.lineTo(x+w,y+h-r); c.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+  c.lineTo(x+r,y+h); c.quadraticCurveTo(x,y+h,x,y+h-r);
+  c.lineTo(x,y+r); c.quadraticCurveTo(x,y,x+r,y); c.closePath();
+}
+
+/* ─────────────────────────────
+   미니 캔버스 (비교 모드)
+───────────────────────────── */
+function drawMini(mcv, type, ang){
+  const mc=mcv.getContext('2d');
+  const w=mcv.width, h=mcv.height;
+  mc.clearRect(0,0,w,h);
+  const bg=mc.createRadialGradient(w/2,h/2,0,w/2,h/2,w*.6);
+  bg.addColorStop(0,'#0e1528'); bg.addColorStop(1,'#07091a');
+  mc.fillStyle=bg; mc.fillRect(0,0,w,h);
+
+  const rs=6, ro=4.5;
+  function mSi(x,y){ drawSi(mc,x,y,rs); }
+  function mO(x,y,s){ drawO(mc,x,y,ro,s); }
+  function mL(x1,y1,x2,y2){ mc.strokeStyle='rgba(125,211,252,0.5)'; mc.lineWidth=1; mc.beginPath(); mc.moveTo(x1,y1); mc.lineTo(x2,y2); mc.stroke(); }
+
+  switch(type){
+    case 'isolated':{
+      const xs=[w/2-42,w/2,w/2+42];
+      xs.forEach((x,i)=>{ miniT(mc,x,h/2,18,ang+i*.7,0,rs,ro); });
+      break;
+    }
+    case 'single':{
+      const n=4,gap=40,sx=w/2-(n-1)*gap/2,yo=22;
+      for(let i=0;i<n;i++){
+        const x=sx+i*gap;
+        mL(x,h/2,x,h/2-yo); mL(x,h/2,x,h/2+yo);
+        mO(x,h/2-yo,false); mO(x,h/2+yo,false);
+        if(i<n-1){ mL(x,h/2,x+gap/2,h/2); mL(x+gap/2,h/2,x+gap,h/2); mO(x+gap/2,h/2,true); }
+      }
+      for(let i=0;i<n;i++) mSi(sx+i*gap,h/2);
+      break;
+    }
+    case 'double':{
+      const n=3,gap=48,sx=w/2-(n-1)*gap/2;
+      [[h/2-22,true],[h/2+22,false]].forEach(([cy,up])=>{
+        for(let i=0;i<n;i++){
+          const x=sx+i*gap;
+          mL(x,cy,x,up?cy-18:cy+18); mO(x,up?cy-18:cy+18,false);
+          if(i<n-1){ mL(x,cy,x+gap/2,cy); mL(x+gap/2,cy,x+gap,cy); mO(x+gap/2,cy,true); }
+        }
+        for(let i=0;i<n;i++) mSi(sx+i*gap,cy);
+      });
+      for(let i=0;i<n;i++){
+        mc.setLineDash([2,3]);
+        mL(sx+i*gap,h/2-22,sx+i*gap,h/2+22);
+        mc.setLineDash([]);
+        mO(sx+i*gap,h/2,true);
+      }
+      break;
+    }
+    case 'sheet':{
+      const cols=4,rows=3,cw=(w-16)/cols,ch=(h-16)/rows,bx=8,by=8;
+      for(let r=0;r<rows;r++) for(let c=0;c<cols;c++){
+        const cx=bx+(c+.5)*cw, cy=by+(r+.5)*ch;
+        if(c<cols-1){ mL(cx,cy,cx+cw/2,cy); mO(cx+cw/2,cy,true); }
+        if(r<rows-1){ mL(cx,cy,cx,cy+ch/2); mO(cx,cy+ch/2,true); }
+      }
+      for(let r=0;r<rows;r++) for(let c=0;c<cols;c++) mSi(bx+(c+.5)*cw,by+(r+.5)*ch);
+      break;
+    }
+    case 'network':{
+      const cols=5,rows=4,cw=(w-12)/cols,ch=(h-12)/rows,bx=6,by=6;
+      for(let r=0;r<=rows;r++) for(let c=0;c<=cols;c++){
+        const cx=bx+c*cw+Math.sin(ang+r*.5)*4, cy=by+r*ch+Math.cos(ang+c*.5)*3;
+        if(c<cols){ const nx=bx+(c+1)*cw+Math.sin(ang+r*.5)*4; mL(cx,cy,nx,cy); mO((cx+nx)/2,cy,true); }
+        if(r<rows){ const cx2=bx+c*cw+Math.sin(ang+(r+1)*.5)*4, ny=by+(r+1)*ch+Math.cos(ang+c*.5)*3; mL(cx,cy,cx2,ny); mO((cx+cx2)/2,(cy+ny)/2,true); }
+      }
+      for(let r=0;r<=rows;r++) for(let c=0;c<=cols;c++)
+        mSi(bx+c*cw+Math.sin(ang+r*.5)*4, by+r*ch+Math.cos(ang+c*.5)*3);
+      break;
+    }
+  }
+}
+
+function miniT(c,cx,cy,sz,ang,sN,rs,ro){
+  const pts=[{x:0,y:-sz},{x:sz*.85,y:sz*.4},{x:-sz*.85,y:sz*.4},{x:0,y:sz*.1}];
+  pts.forEach(p=>{
+    const px=cx+p.x*Math.cos(ang)-p.y*Math.sin(ang)*.25;
+    const py=cy+p.y*Math.cos(ang)*.6;
+    c.strokeStyle='rgba(125,211,252,0.4)'; c.lineWidth=1;
+    c.beginPath(); c.moveTo(cx,cy); c.lineTo(px,py); c.stroke();
+    drawO(c,px,py,ro,false);
+  });
+  drawSi(c,cx,cy,rs);
+}
+
+/* ─────────────────────────────
+   시작
+───────────────────────────── */
+window.addEventListener('load', () => {
+  resize();
+  sel('isolated');
+  buildOxy(0);
+});
+window.addEventListener('resize', resize);
+</script>
+</body>
+</html>
